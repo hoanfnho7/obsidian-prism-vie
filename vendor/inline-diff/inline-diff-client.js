@@ -260,6 +260,8 @@ inlineDiffExpandAll:{'zh-CN':'展开全部（剩余 {n} 行）','zh-TW':'展開�
 inlineDiffExpandAllPlain:{'zh-CN':'展开全部','zh-TW':'展開全部',en:'Expand all',ja:'すべて展開',ko:'전체 펼치기',es:'Expandir todo',fr:'Tout déplier',de:'Alle ausklappen',tr:'Tümünü genişlet'},
 inlineDiffCumulativeNotice:{'zh-CN':'工作区累计改动 (+{a} -{d}) · 单步精确对比请点右上角在侧栏打开','zh-TW':'工作區累計改動 (+{a} -{d}) · 單步精確對比請點右上角在側欄開啟',en:'Working-tree cumulative diff (+{a} -{d}) · click top-right to view exact step diff in Sidebar',ja:'作業ツリーの累積差分 (+{a} -{d}) · 単一ステップの正確な差分は右上からサイドバーで開けます',ko:'작업 트리 누적 변경 (+{a} -{d}) · 단계별 정확한 차이는 우측 상단에서 사이드바로 여세요',es:'Diff acumulado del árbol (+{a} -{d}) · haz clic arriba a la derecha para ver el paso exacto',fr:'Diff cumulé de l’espace (+{a} -{d}) · cliquez en haut à droite pour le diff exact',de:'Kumulierter Arbeitsbaum-Diff (+{a} -{d}) · oben rechts für exakten Schritt-Diff öffnen',tr:'Çalışma ağacı toplam diff’i (+{a} -{d}) · tam adım farkı için sağ üstten kenar çubuğunda açın'},
 };
+const _viDiffPack=(typeof G!=='undefined'&&G.__agPrismInlineDiffVi)||(typeof window!=='undefined'&&window.__agPrismInlineDiffVi)||(typeof require==='function'?(()=>{try{return require('./inline-diff-vi.js');}catch{return null;}})():null);
+if(_viDiffPack)for(const _dk of Object.keys(DIFF_FALLBACK))if(_viDiffPack[_dk])DIFF_FALLBACK[_dk].vi=_viDiffPack[_dk];
 
 const SVG_P={external:['M15 3h6v6','M10 14L21 3','M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'],close:['M18 6L6 18','M6 6l12 12'],chevDown:['M6 9l6 6 6-6']};
 
@@ -283,6 +285,7 @@ if(/^es|^spanish$/.test(s))return'es';
 if(/^fr|^french$/.test(s))return'fr';
 if(/^de|^german$/.test(s))return'de';
 if(/^tr|^(turkish|türkçe|turkce)$/.test(s))return'tr';
+if(/^vi|^(vn|vietnamese|tieng-viet)$/.test(s))return'vi';
 return'en';
 };
 const getLang=()=>{if(isFn(hookGetLang)){try{const v=String(hookGetLang()||'').trim();if(v&&v!=='auto')return normLang(v);}catch{}}const c=String(cfg.language||cfg.lang||'').trim();return c&&c!=='auto'?normLang(c):normLang(String(ga(doc?.documentElement,'data-ag-cs-lang')||'').trim());};

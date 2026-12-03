@@ -85,7 +85,8 @@ ko|서브에이전트|토큰||입력|출력|할당량 부족|잔여량 적음|�
 es|subagentes|tokens||entr.|sal.|Cuota baja|Casi agotada|Óptima|¿Qué hacemos ahora|||Todo|Actuales|Activas|Archiv.|Solo local|Solo sesiones locales guardadas (sin nube)
 fr|sous-agents|tokens||entr.|sort.|Quota bas|Presque épuisé|Optimal|Que faisons-nous ensuite|| ?|Tout|Actuelles|Actives|Archiv.|Local|Sessions locales enregistrées uniquement (hors cloud)
 de|Subagenten|Token||Ein|Aus|Wenig Kontingent|Wird knapp|Reichlich|Was steht als Nächstes an|||Alle|Aktuell|Aktiv|Archiv.|Nur lokal|Nur lokal gespeicherte Sitzungen (ohne Cloud)
-tr|alt ajan|token||giriş|çıkış|Düşük Kota|Azalıyor|Yeterli|Sırada ne var|||Tümü|Güncel|Aktif|Arşiv|Yalnızca yerel|Yalnızca yerel kayıtlı oturumlar (bulut hariç)`.split('\n').map((s) => { const [lang, ...a] = s.split('|'); a[2] ||= 'Swarm'; a[9] ||= ', '; a[10] ||= '?'; return [lang, a]; })
+tr|alt ajan|token||giriş|çıkış|Düşük Kota|Azalıyor|Yeterli|Sırada ne var|||Tümü|Güncel|Aktif|Arşiv|Yalnızca yerel|Yalnızca yerel kayıtlı oturumlar (bulut hariç)
+vi|tác nhân phụ|token||vào|ra|Hạn mức thấp|Sắp hết|Dồi dào|Làm gì tiếp theo|||Tất cả|Hiện tại|Đang mở|Lưu trữ|Chỉ cục bộ|Chỉ thống kê các phiên đã lưu trên máy (không tính cloud)`.split('\n').map((s) => { const [lang, ...a] = s.split('|'); a[2] ||= 'Swarm'; a[9] ||= ', '; a[10] ||= '?'; return [lang, a]; })
   );
   const normStudioLang = (l) => {
     const c = G.__agCsI18nCore?.normalizeLanguage;
@@ -93,7 +94,7 @@ tr|alt ajan|token||giriş|çıkış|Düşük Kota|Azalıyor|Yeterli|Sırada ne v
     const s = String(l || '').trim();
     if (STUDIO_FB[s]) return s;
     const lo = s.toLowerCase();
-    return /^(?:zh|yue)/.test(lo) ? (/[-_](?:tw|hant|hk|mo)/.test(lo) ? 'zh-TW' : 'zh-CN') : lo.match(/^(ja|ko|es|fr|de|tr)/)?.[1] || 'en';
+    return /^(?:zh|yue)/.test(lo) ? (/[-_](?:tw|hant|hk|mo)/.test(lo) ? 'zh-TW' : 'zh-CN') : lo.match(/^(ja|ko|es|fr|de|tr|vi)/)?.[1] || 'en';
   };
   const studioFb = (l) => STUDIO_FB[normStudioLang(l)] || STUDIO_FB.en;
   const hasTok = (r, c) => !!(r?.days && (toNum(r.calls) > 0 || Object.values(r.days).some((d) => d && (toNum(d.total || d.tokens) > 0 || (c && toNum(d.calls) > 0)))));

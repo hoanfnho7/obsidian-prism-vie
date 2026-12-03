@@ -6,14 +6,14 @@
   const isS = (v) => typeof v === 'string', isN = (v) => typeof v === 'number', isB = (v) => typeof v === 'bigint';
   const numOr = (v) => (isB(v) ? Number(v) : v), isObj = (v) => !!(v && typeof v === 'object');
   const toNum = (v) => { const n = isN(v) || isB(v) || isS(v) ? Number(v) : 0; return fin(n) ? n : 0; };
-  const L8 = 'zh-CN,zh-TW,en,ja,ko,es,fr,de,tr'.split(',');
+  const L8 = 'zh-CN,zh-TW,en,ja,ko,es,fr,de,tr,vi'.split(',');
   const resolveLang = (l) => {
     if (l === true) return 'zh-CN';
     const lo = S(l || '').trim().toLowerCase();
-    return !lo ? 'en' : /^(?:yue|zh)(?:$|[-_])/.test(lo) ? (lo[0] === 'z' && /tw|hk|mo|hant/.test(lo) ? 'zh-TW' : 'zh-CN') : lo.match(/^(en|ja|ko|es|fr|de|tr)(?:$|[-_])/)?.[1] || 'en';
+    return !lo ? 'en' : /^(?:yue|zh)(?:$|[-_])/.test(lo) ? (lo[0] === 'z' && /tw|hk|mo|hant/.test(lo) ? 'zh-TW' : 'zh-CN') : lo.match(/^(en|ja|ko|es|fr|de|tr|vi)(?:$|[-_])/)?.[1] || 'en';
   };
   const pick8 = (arr, l) => { const i = L8.indexOf(resolveLang(l)); return arr[i >= 0 ? i : 2] ?? arr[2]; };
-  const HOME_RANGES = 'all|0|全部,全部,All,全期間,전체,Todo,Tout,Alle,Tümü;30d|30|30 天,30 天,30d,30日間,30일,30d,30j,30T,30 gün;7d|7|7 天,7 天,7d,7日間,7일,7d,7j,7T,7 gün'.split(';').map((s) => {
+  const HOME_RANGES = 'all|0|全部,全部,All,全期間,전체,Todo,Tout,Alle,Tümü,Tất cả;30d|30|30 天,30 天,30d,30日間,30일,30d,30j,30T,30 gün,30 ngày;7d|7|7 天,7 天,7d,7日間,7일,7d,7j,7T,7 gün,7 ngày'.split(';').map((s) => {
     const [id, d, ls] = s.split('|'), a = ls.split(',');
     return { id, days: +d, labelZh: a[0], labelEn: a[2], labels: Object.fromEntries(L8.map((k, i) => [k, a[i]])) };
   });
@@ -98,7 +98,7 @@ losttime|1647000|追忆似水年华|追憶似水年華|失われた時を求め�
     const h = ((fl(toNum(hour)) % 24) + 24) % 24, h12 = h % 12 || 12, pm = h >= 12 ? 1 : 0, l = resolveLang(langOrZh);
     if (l === 'fr') return h + 'h';
     if (l === 'de') return h + ' Uhr';
-    if (l === 'es' || l === 'tr') return h + ':00';
+    if (l === 'es' || l === 'tr' || l === 'vi') return h + ':00';
     if (l === 'en') return h12 + (pm ? ' PM' : ' AM');
     const [a, b, s] = pick8(['上午 |下午 | 点', '上午 |下午 | 點', '', '午前 |午後 | 時', '오전 |오후 |시', '', '', '', ''], l).split('|');
     return (pm ? b : a) + h12 + s;

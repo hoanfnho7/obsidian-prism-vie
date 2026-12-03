@@ -20,6 +20,12 @@ repo-meta.json
 .env.*
 *.pem
 *.key
+*.jks
+*.keystore
+*.p12
+*.p8
+keystore.properties
+local.properties
 .DS_Store
 Thumbs.db
 *.agcs-staged*

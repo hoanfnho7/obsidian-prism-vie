@@ -10,11 +10,12 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const cdp = require(path.join(ROOT, 'cdp.js'));
 const domBusMod = require(path.join(ROOT, 'src/runtime/dom-bus.js'));
 
+const THOUGHT_VI_SRC = fs.readFileSync(path.join(ROOT, 'vendor/thought-translator/thought-vi.js'), 'utf8');
 const THOUGHT_CLIENT_SRC = fs.readFileSync(path.join(ROOT, 'vendor/thought-translator/thought-client.js'), 'utf8');
 const THOUGHT_UI_SRC = fs.readFileSync(path.join(ROOT, 'vendor/thought-translator/thought-settings-ui.js'), 'utf8');
 
-const CANONICAL_9_LOCALES = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr'];
-const NON_CJK_LOCALES = ['en', 'ko', 'es', 'fr', 'de', 'tr'];
+const CANONICAL_9_LOCALES = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'vi'];
+const NON_CJK_LOCALES = ['en', 'ko', 'es', 'fr', 'de', 'tr', 'vi'];
 const CJK_RE = /[\u3400-\u9FFF\uF900-\uFAFF]/;
 
 function createDomSandbox(opts = {}) {
@@ -501,6 +502,7 @@ test('3) Issue #184: accurate 9-locale no-thought-body notice & diagnostics with
     cacheStats: async () => ({ ok: true, entries: 0 }),
   };
 
+  vm.runInNewContext(THOUGHT_VI_SRC, sandbox);
   vm.runInNewContext(THOUGHT_UI_SRC, sandbox);
   const { createThoughtAiConfigBox, probeConvThoughtBodyState } = sandbox.__agPrismThoughtSettingsUi;
 
@@ -579,7 +581,7 @@ test('3) Issue #184: accurate 9-locale no-thought-body notice & diagnostics with
     }
     seenNotices.add(txt);
   }
-  assert.equal(seenNotices.size, 9, 'All 9 locales must have dedicated localized noThoughtBodyHint strings');
+  assert.equal(seenNotices.size, 10, 'All 10 locales must have dedicated localized noThoughtBodyHint strings');
 
   // (d) Once a thinking-collapsible-trigger exists (e.g. Neon model), notice MUST hide and diagnose returns healthy ok
   const trig = doc.createElement('button');

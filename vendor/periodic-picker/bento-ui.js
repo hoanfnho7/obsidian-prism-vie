@@ -53,14 +53,9 @@
       if (s === 'yue' || s.indexOf('yue-') === 0 || s === 'zh-yue' || s.indexOf('cantonese') !== -1) return 'zh-CN';
       if (/^zh-(tw|hant|hk|mo)/.test(s) || s === 'tw' || s === 'hant') return 'zh-TW';
       if (/^zh(?:$|-)/.test(s)) return 'zh-CN';
-      if (/^(ja|jp)(?:$|-)/.test(s) || s === 'japanese') return 'ja';
-      if (/^(ko|kr)(?:$|-)/.test(s) || s === 'korean') return 'ko';
-      if (/^es(?:$|-)/.test(s) || s === 'spanish') return 'es';
-      if (/^fr(?:$|-)/.test(s) || s === 'french') return 'fr';
-      if (/^de(?:$|-)/.test(s) || s === 'german') return 'de';
-      if (/^tr(?:$|-)/.test(s) || s === 'turkish' || s === 'türkçe') return 'tr';
-      if (/^en(?:$|-)/.test(s) || s === 'english') return 'en';
-      return '';
+      var m = /^(ja|jp|ko|kr|es|fr|de|tr|vi|en)(?:$|-)/.exec(s);
+      if (m) return m[1] === 'jp' ? 'ja' : m[1] === 'kr' ? 'ko' : m[1];
+      return { japanese: 'ja', korean: 'ko', spanish: 'es', french: 'fr', german: 'de', turkish: 'tr', 'türkçe': 'tr', vn: 'vi', vietnamese: 'vi', english: 'en' }[s] || '';
     }
 
     function resolveLocale(doc, rt) {
@@ -79,7 +74,12 @@
 
     function getBentoI18nPack(langOrZh) {
       if (typeof langOrZh === 'string') {
-        return BENTO_I18N[normalizePeriodicLang(langOrZh) || langOrZh] || BENTO_I18N.en;
+        var lk = normalizePeriodicLang(langOrZh) || langOrZh;
+        if (lk === 'vi' && !BENTO_I18N.vi) {
+          var bv = (typeof globalThis !== 'undefined' && globalThis.__agPeriodicI18n9Loc && globalThis.__agPeriodicI18n9Loc.bentoVi) || (typeof require === 'function' ? (function () { try { return require('./periodic-i18n-9loc.js').bentoVi; } catch (e) { return null; } })() : null);
+          if (bv) BENTO_I18N.vi = bv;
+        }
+        return BENTO_I18N[lk] || BENTO_I18N.en;
       }
       if (langOrZh === true) return BENTO_I18N['zh-CN'];
       return BENTO_I18N.en;

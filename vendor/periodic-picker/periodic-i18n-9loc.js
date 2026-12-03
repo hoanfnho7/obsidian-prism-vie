@@ -283,7 +283,36 @@
       ],
       ['Çift Çekirdek|512K Rota|1H Aktarım', 'Hızlı Arama|Günlük Eleme|Paralel', 'Kod Denetimi|Derin Hata|Yazım', 'Arayüz|Hızlı Yapım|Araçlar', 'Algoritma|Denetim|Mantık', 'Ayrıldı|Kör Tuş|AUX-06']
     ),
+    vi: mkLocale(
+      ['Phi kim hoạt động', 'Khí hiếm', 'Kim loại kiềm', 'Kiềm thổ', 'Á kim', 'Halogen', 'Hậu chuyển tiếp', 'Kim loại chuyển tiếp', 'Họ Lantan', 'Họ Actini'],
+      'Tắt|Tối thiểu|Thấp|Trung bình|Cao|Rất cao|Tối đa',
+      [
+        'Nhóm 1 Phi kim hoạt động · Nhân suy luận nhanh thông lượng cao',
+        'Nhóm 14 Cacbon hóa trị 4 · Chủ lực tổng hợp sâu & kiến trúc',
+        'Nhóm 18 Khí hiếm · Đa phương thức độ trễ thấp & chế tác UI',
+        'Nhóm 18 Khí hiếm · Kiểm định trực quan & độ chính xác cân bằng',
+        'Chuỗi nguyên tố hóa học Google · Nhân ngữ cảnh dài nguyên bản',
+      ],
+      [
+        'Nhóm 1 · Phi kim hoạt động · Suy luận nhanh thông lượng cao',
+        'Nhóm 14 · Nhân Cacbon · Tổng hợp sâu chủ lực',
+        'Nhóm 18 · Khí hiếm · Đa phương thức độ trễ thấp',
+        'Nhóm 18 · Khí hiếm · Chính xác cân bằng & tinh xảo trực quan',
+      ],
+      ['Tìm nhanh|512K song song|Độ trễ thấp', 'Suy luận|Kiến trúc 512K|Code chuyên sâu', 'Code trực tiếp|Đa phương thức|UI', 'Kiểm tra trực quan|512K|Chính xác', 'Suy luận|Sinh code|Ngữ cảnh 512K'],
+      [
+        'Công tắc chốt lõi kép · Nhân lập kế hoạch + 1H chạy nền',
+        'Nhân siêu tốc dưới 1 giây · Quét mã nguồn & phân loại nhanh',
+        'Suy luận tinh xảo chủ lực · Kiểm toán mã sâu & tổng hợp tinh tế',
+        'Nhân lập trình linh hoạt cân bằng · Tạo UI nhanh & gọi công cụ',
+        'Ma trận logic Bạc-Bạc Hà · Kiểm tra chéo backend & toán học',
+        'Phím mù anodized dự phòng trên bàn phím phụ CNC 2x3',
+      ],
+      ['Lõi kép|Định tuyến 512K|1H chạy nền', 'Tìm nhanh|Lọc log|Song song', 'Kiểm toán mã|Gỡ lỗi sâu|Viết lách', 'UI|Tạo nhanh|Công cụ', 'Thuật toán|Kiểm tra|Logic', 'Dự phòng|Phím mù|AUX-06']
+    ),
   };
+
+  var BENTO_VI = { detailsOpen: 'Chi tiết ▾', detailsClose: 'Ẩn bảng ▴', teleOff: 'Đo từ xa tắt', teleOffTitle: 'Đo từ xa ngoại tuyến', teleDisabledTitle: 'Đã tắt đo từ xa', teleOffSub: 'Chỉ số ngữ cảnh thực · Tắt dữ liệu giả lập', badgeDisabled: 'ĐÃ TẮT', badgeOffline: 'NGOẠI TUYẾN', badgeTight: 'CHẬT', badgeOptimal: 'TỐI ƯU', kv: 'KV ', free: 'Trống ', specBtn: 'Thông số', flipToSpec: 'Chuyển sang bảng thông số MOD-01', flipToTele: 'Chuyển sang đo từ xa 512K MOD-02', metaKicker: 'SIÊU DỮ LIỆU MÔ HÌNH GỐC', metaModel: 'MÔ HÌNH', metaEffort: 'MỨC ĐỘ', metaDefault: 'Mặc định', metaId: 'THẺ / ID', metaNote: 'Chưa có trong benchmark 2026Q4 · Hiển thị siêu dữ liệu gốc', ttHead: 'Thang đo 2026Q4 & các mức suy luận', infoAria: 'Giải thích chỉ số đánh giá và mức suy luận', ttLines: ['AA v5: Chỉ số trí tuệ tổng hợp Artificial Analysis (0-100)', 'TermBench: Độ chính xác tự xử lý terminal & CLI (%)', 'HLE-D / GPQA-D: Khoa học tiên phong & suy luận sâu (%)', 'SWE-Pro / AutoBench: Kỹ thuật phần mềm thực tế (%)', 'Mức độ: Low Nhanh · Med Cân bằng · High Sâu · XHigh Tối đa'], locked: 'Đã khóa', hoverTag: 'Xem trước', activeTag: 'Đang dùng', orchTopo: 'Cấu trúc định tuyến lõi kép', planner: 'LẬP KẾ HOẠCH', runner: 'THỰC THI', inFlowDock: 'Khay gắn liền', stage3d: 'Sân khấu 3D', dockReturn: 'Thu về khay dưới ô nhập liệu (F)', stageExpand: 'Mở rộng sân khấu 3D toàn màn hình & xoay tự do (F)', unmute: 'Bật âm thanh cơ', mute: 'Tắt tiếng', closeDock: 'Thu gọn khay (Esc / Enter)', auxPrev: 'Trang phím phụ trước', auxNext: 'Trang phím phụ sau', pagePre: 'Trang ', pageSuf: '', radarAxes: ['AA v5', 'TermBench', 'HLE-D', 'SWE-Pro', 'Tốc độ'], radarVerts: ['AA', 'Term', 'Khoa học', 'SWE', 'Tốc độ'] };
 
   function toZhTwElement(zhName) {
     return ZH_TW_EL_MAP[zhName] || zhName;
@@ -316,6 +345,7 @@
     var twPart = target === 'zh-TW'
       ? ',M={};' + JSON.stringify(ZH_TW_EL_PAIRS) + '.split(",").forEach(function(s){var c=Array.from(s);if(c[1])M[c[0]]=c[1];})'
       : ',M={}';
+    var bViPart = target === 'vi' ? 'bentoVi:' + JSON.stringify(BENTO_VI) + ',' : '';
     return (
       '(function(g){var D=' + esc + '.split("\\n"),m=function(k,v){var o={};k.split(",").forEach(function(x,i){o[x]=v[i];});return o;},' +
       'eK="1,6,10,18,fallback",aK="orchestrator,flash,claude-opus,claude-sonnet,gpt-oss,blind",l4=D[3].split("|"),' +
@@ -323,13 +353,14 @@
       'eff:m("off,minimal,low,medium,high,xhigh,max",D[1].split("|")),elTag:m(eK,D[2].split("|")),elLore:{1:l4[0],6:l4[1],10:l4[2],18:l4[3]},' +
       'elScenes:m(eK,D[4].split("|").map(function(s){return s.split("~");})),auxTag:m(aK,D[5].split("|")),' +
       'auxScenes:m(aK,D[6].split("|").map(function(s){return s.split("~");}))}' + twPart + ',' +
-      'L=' + JSON.stringify(target) + ',O={};O[L]=P;var A={PACKS:O,toZhTwElement:function(z){return M[z]||z;},getPack:function(l){return O[l]||null;}};' +
+      'L=' + JSON.stringify(target) + ',O={};O[L]=P;var A={PACKS:O,' + bViPart + 'toZhTwElement:function(z){return M[z]||z;},getPack:function(l){return O[l]||null;}};' +
       'g.__agPeriodicI18n9Loc=A;if(typeof window<"u")window.__agPeriodicI18n9Loc=A;})(typeof globalThis<"u"?globalThis:window);'
     );
   }
 
   return Object.freeze({
     PACKS: PACKS,
+    bentoVi: BENTO_VI,
     toZhTwElement: toZhTwElement,
     getPack: getPack,
     sliceRuntimeScript: sliceRuntimeScript,

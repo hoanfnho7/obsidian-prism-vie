@@ -157,7 +157,7 @@
     homeGlow: S_T,
     convRipple: mkSp(['off', 'subtle', 'medium', 'full'], 'off', { on: 'medium', true: 'medium', false: 'off' }),
     logoInk: mkSp(['accent', 'foreground']),
-    language: mkSp(['auto', 'zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr'], 'auto', { yue: 'zh-CN', 'zh-HK': 'zh-TW', 'zh-MO': 'zh-TW' }),
+    language: mkSp(['auto', 'zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'vi'], 'auto', { yue: 'zh-CN', 'zh-HK': 'zh-TW', 'zh-MO': 'zh-TW' }),
     hostLocalization: S_AUTO,
     composerRestyle: S_T,
     placeholderStyle: mkSp(['studio', 'host']),
@@ -1479,7 +1479,7 @@
       const normFn = G.__agCsI18nCore?.normalizeLanguage || G.__agCsI18n?.normalizeLanguage;
       if (isFn(normFn) && nav) val = normFn(nav, 'en');
       else {
-        const low = String(nav).toLowerCase().replace(/_/g, '-'), m = /^(ja|ko|es|fr|de)\b/.exec(low);
+        const low = String(nav).toLowerCase().replace(/_/g, '-'), m = /^(ja|ko|es|fr|de|tr|vi)\b/.exec(low);
         val = m ? m[1] : /^zh-(?:tw|hk|mo|hant)\b/.test(low) ? 'zh-TW' : /^zh\b/.test(low) ? 'zh-CN' : 'en';
       }
     }
@@ -1752,6 +1752,7 @@
     if (s === 'fr' || s.startsWith('fr-')) return STORAGE_WB_UI.fr;
     if (s === 'de' || s.startsWith('de-')) return STORAGE_WB_UI.de;
     if (s === 'tr' || s.startsWith('tr-') || s === 'turkish' || s === 'türkçe' || s === 'turkce') return STORAGE_WB_UI.tr;
+    if (s === 'vi' || s.startsWith('vi-') || s === 'vn' || s === 'vietnamese') return G.__agPrismI18nVi?._wb || (typeof require === 'function' ? (() => { try { return require('./src/runtime/i18n-vi-locale.js')._wb; } catch { return null; } })() : null) || STORAGE_WB_UI.en;
     return STORAGE_WB_UI.en;
   };
 
@@ -2116,7 +2117,7 @@
       const hiDescEl = hiRow ? qs(hiRow, '[data-k="d"]') : null;
       if (hiDescEl) {
         const hiModeNow = effVal('hostLocalization', l);
-        const hiDisabledNow = hiModeNow === 'off' || (hiModeNow === 'auto' && l !== 'zh-CN');
+        const hiDisabledNow = hiModeNow === 'off' || (hiModeNow === 'auto' && l !== 'zh-CN' && l !== 'tr' && l !== 'vi');
         let extZhActive = false;
         if (hiDisabledNow) {
           try {
@@ -2417,6 +2418,7 @@
               { id: 'fr', label: 'Français' },
               { id: 'de', label: 'Deutsch' },
               { id: 'tr', label: 'Türkçe' },
+              { id: 'vi', label: 'Tiếng Việt' },
             ]
           ).map((o) => [o.id, o.label]);
 

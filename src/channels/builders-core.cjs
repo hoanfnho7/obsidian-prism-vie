@@ -22,7 +22,7 @@ const {
   CHANNEL_MAIN_FRAME_HOST_GUARD,
 } = require('./host-guard.cjs');
 
-const SIDEBAR_LOCALES_9 = new Set(['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr']);
+const SIDEBAR_LOCALES_9 = new Set(['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'vi']);
 function normalizeSidebarLocale9(raw, detectSystemUiLocale) {
   let s = String(raw || '').trim();
   if (!s || s.toLowerCase() === 'auto') {
@@ -37,6 +37,7 @@ function normalizeSidebarLocale9(raw, detectSystemUiLocale) {
   if (lo.startsWith('fr')) return 'fr';
   if (lo.startsWith('de')) return 'de';
   if (lo.startsWith('tr') || lo === 'turkish' || lo === 'türkçe') return 'tr';
+  if (lo.startsWith('vi') || lo === 'vn' || lo === 'vietnamese' || lo === 'tieng-viet' || lo === 'tiếng-việt') return 'vi';
   if (lo.startsWith('en')) return 'en';
   return SIDEBAR_LOCALES_9.has(s) ? s : 'en';
 }
@@ -52,22 +53,34 @@ function isSafeV2SidebarClientSource(src) {
 function createCoreChannelBuilders({ rootDir, pluginVersion, readConfig, bundleCache, detectSystemUiLocale }) {
   function readCompiledOmniClient(opts = null) {
     const omniPath = path.join(rootDir, 'vendor', 'omni-viewer', 'omni-client.js');
+    const viPath = path.join(rootDir, 'vendor', 'omni-viewer', 'omni-vi.js');
     if (!fs.existsSync(omniPath)) {
       return { minCode: '', codeHash: '' };
     }
-    const sig = getFileSig(omniPath);
+    const hasVi = fs.existsSync(viPath);
+    const sig = `${hasVi ? getFileSig(viPath) : '0'}|${getFileSig(omniPath)}`;
     const cachePath = resolveBundleCachePathOption(opts);
     const curMem = bundleCache.getChannelMemCache('omni');
     if (!cachePath && curMem && curMem.sig === sig && curMem.codeHash) {
       return curMem;
     }
+    const fileEntries = [];
+    if (hasVi) fileEntries.push({ rel: 'vendor/omni-viewer/omni-vi.js', fullPath: viPath });
+    fileEntries.push({ rel: 'vendor/omni-viewer/omni-client.js', fullPath: omniPath });
     return bundleCache.resolveChannelAssetsWithDiskCache({
       channelName: 'omni',
       sig,
-      fileEntries: [{ rel: 'vendor/omni-viewer/omni-client.js', fullPath: omniPath }],
+      fileEntries,
       opts,
       compileFn: () => {
-        const minCode = minifySingleSource(fs.readFileSync(omniPath, 'utf8'), { allowMemberProps: false });
+        const parts = [];
+        if (hasVi) {
+          try { delete require.cache[require.resolve(viPath)]; } catch {}
+          const viJson = JSON.stringify(require(viPath)).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+          parts.push(`globalThis.__agPrismOmniVi=${viJson};if(typeof window!=="undefined")window.__agPrismOmniVi=globalThis.__agPrismOmniVi`);
+        }
+        parts.push(minifySingleSource(fs.readFileSync(omniPath, 'utf8'), { allowMemberProps: false }));
+        const minCode = parts.join(';\n');
         const codeHash = computeHash(minCode);
         return { minCode, codeHash };
       },
@@ -434,22 +447,34 @@ ${CHANNEL_OMNI_SIDEBAR_HOST_GUARD}
 
   function readCompiledInlineDiffClient(opts = null) {
     const clientPath = path.join(rootDir, 'vendor', 'inline-diff', 'inline-diff-client.js');
+    const viPath = path.join(rootDir, 'vendor', 'inline-diff', 'inline-diff-vi.js');
     if (!fs.existsSync(clientPath)) {
       return { sig: '', minCode: '', codeHash: '' };
     }
-    const sig = getFileSig(clientPath);
+    const hasVi = fs.existsSync(viPath);
+    const sig = `${hasVi ? getFileSig(viPath) : '0'}|${getFileSig(clientPath)}`;
     const cachePath = resolveBundleCachePathOption(opts);
     const curMem = bundleCache.getChannelMemCache('inlineDiff');
     if (!cachePath && curMem && curMem.sig === sig && curMem.codeHash) {
       return curMem;
     }
+    const fileEntries = [];
+    if (hasVi) fileEntries.push({ rel: 'vendor/inline-diff/inline-diff-vi.js', fullPath: viPath });
+    fileEntries.push({ rel: 'vendor/inline-diff/inline-diff-client.js', fullPath: clientPath });
     return bundleCache.resolveChannelAssetsWithDiskCache({
       channelName: 'inlineDiff',
       sig,
-      fileEntries: [{ rel: 'vendor/inline-diff/inline-diff-client.js', fullPath: clientPath }],
+      fileEntries,
       opts,
       compileFn: () => {
-        const minCode = minifySingleSource(fs.readFileSync(clientPath, 'utf8'), { allowMemberProps: false });
+        const parts = [];
+        if (hasVi) {
+          try { delete require.cache[require.resolve(viPath)]; } catch {}
+          const viJson = JSON.stringify(require(viPath)).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+          parts.push(`globalThis.__agPrismInlineDiffVi=${viJson};if(typeof window!=="undefined")window.__agPrismInlineDiffVi=globalThis.__agPrismInlineDiffVi`);
+        }
+        parts.push(minifySingleSource(fs.readFileSync(clientPath, 'utf8'), { allowMemberProps: false }));
+        const minCode = parts.join(';\n');
         const codeHash = computeHash(minCode);
         return { minCode, codeHash };
       },

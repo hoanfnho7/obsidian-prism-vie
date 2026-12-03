@@ -46,6 +46,7 @@ function normalizeChannelLocale9(raw, detectSystemUiLocale) {
   if (/^fr(?:$|-)/.test(eff)) return 'fr';
   if (/^de(?:$|-)/.test(eff)) return 'de';
   if (/^tr(?:$|-)/.test(eff) || eff === 'turkish' || eff === 'türkçe' || eff === 'turkce') return 'tr';
+  if (/^vi(?:$|-)/.test(eff) || eff === 'vn' || eff === 'vietnamese' || eff === 'tieng-viet' || eff === 'tiếng-việt') return 'vi';
   return 'en';
 }
 
@@ -53,26 +54,33 @@ function createStudioChannelBuilders({ rootDir, readConfig, detectSystemUiLocale
   function readCompiledWallpaperAssets(opts = null) {
     const clientPath = path.join(rootDir, 'vendor', 'wallpaper', 'wallpaper-client.js');
     const settingsUiPath = path.join(rootDir, 'vendor', 'wallpaper', 'wallpaper-settings-ui.js');
+    const viPath = path.join(rootDir, 'vendor', 'wallpaper', 'wallpaper-vi.js');
     if (!fs.existsSync(clientPath) || !fs.existsSync(settingsUiPath)) {
       return { sig: '', minClient: '', minSettingsUi: '', codeHash: '' };
     }
-    const sig = `${getFileSig(clientPath)}|${getFileSig(settingsUiPath)}`;
+    const hasVi = fs.existsSync(viPath);
+    const sig = `${getFileSig(clientPath)}|${hasVi ? getFileSig(viPath) : '0'}|${getFileSig(settingsUiPath)}`;
     const cachePath = resolveBundleCachePathOption(opts);
     const curMem = bundleCache.getChannelMemCache('wallpaper');
     if (!cachePath && curMem && curMem.sig === sig && curMem.codeHash) {
       return curMem;
     }
+    const fileEntries = [
+      { rel: 'vendor/wallpaper/wallpaper-client.js', fullPath: clientPath },
+      ...(hasVi ? [{ rel: 'vendor/wallpaper/wallpaper-vi.js', fullPath: viPath }] : []),
+      { rel: 'vendor/wallpaper/wallpaper-settings-ui.js', fullPath: settingsUiPath },
+    ];
     return bundleCache.resolveChannelAssetsWithDiskCache({
       channelName: 'wallpaper',
       sig,
-      fileEntries: [
-        { rel: 'vendor/wallpaper/wallpaper-client.js', fullPath: clientPath },
-        { rel: 'vendor/wallpaper/wallpaper-settings-ui.js', fullPath: settingsUiPath },
-      ],
+      fileEntries,
       opts,
       compileFn: () => {
         const minClient = minifySingleSource(fs.readFileSync(clientPath, 'utf8'), { allowMemberProps: false });
-        const minSettingsUi = minifySingleSource(fs.readFileSync(settingsUiPath, 'utf8'), { allowMemberProps: false });
+        const uiParts = [];
+        if (hasVi) uiParts.push(minifySingleSource(fs.readFileSync(viPath, 'utf8'), { allowMemberProps: false }));
+        uiParts.push(minifySingleSource(fs.readFileSync(settingsUiPath, 'utf8'), { allowMemberProps: false }));
+        const minSettingsUi = uiParts.join(';\n');
         const codeHash = computeHash(`${minClient}\n${minSettingsUi}`);
         return { minClient, minSettingsUi, codeHash };
       },

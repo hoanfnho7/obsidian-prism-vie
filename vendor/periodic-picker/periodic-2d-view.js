@@ -90,6 +90,13 @@
       ['Hızlı hafif akıl yürütme ve yüksek verim', 'Derin akıl yürütme ve karmaşık mühendislik', 'Düşük gecikmeli çok modlu arayüz', 'Dengeli akıl yürütme ve görsel kontrol'],
       ['Derin kod denetimi, mimari ve yazım', 'Günlük kodlama ve hızlı yineleme', 'Hafif düşük gecikmeli asistan', 'Hızlı ve hafif yanıtlar', 'Genel akıl yürütme ve açık görevler', 'Kod üretimi ve yeniden düzenleme']
     ),
+    vi: mkPack(
+      ['Bảng Tuần Hoàn chọn mô hình', 'Bảng Tuần Hoàn', 'Đóng (Esc)', 'Ngữ cảnh 512K', 'Mức suy luận', '#0 ORCH · BẬT', 'Lập kế hoạch lõi kép & chạy 1H', '#0 Orch bật · Chỉ planner (nhấn #0 để tắt)', '#0 Orch bật · 1H chạy nền (nhấn #0 để tắt)', 'Suy luận thích ứng · Không chia mức', 'Nhóm ', '', 'Chưa có mô hình khả dụng'],
+      mkEff('Tắt|Min|Thấp|Vừa|Cao|Rất cao|Tối đa'),
+      ['Phi kim', 'Khí hiếm', 'Kim loại kiềm', 'Kiềm thổ', 'Á kim', 'Halogen', 'Hậu chuyển tiếp', 'Chuyển tiếp', 'Lantan', 'Actini'],
+      ['Suy luận nhanh & thông lượng cao', 'Suy luận sâu & kỹ thuật phức tạp', 'Đa phương thức độ trễ thấp & UI', 'Suy luận cân bằng & kiểm tra ảnh'],
+      ['Kiểm toán mã sâu, kiến trúc & viết', 'Lập trình hàng ngày & lặp nhanh', 'Trợ lý nhẹ độ trễ thấp', 'Phản hồi nhanh & nhẹ', 'Suy luận tổng quát & tác vụ mở', 'Sinh mã & tái cấu trúc']
+    ),
   };
 
   function normalizePeriodicLang(raw) {
@@ -104,6 +111,7 @@
     if (/^fr(?:$|-)/.test(s) || s === 'french') return 'fr';
     if (/^de(?:$|-)/.test(s) || s === 'german') return 'de';
     if (/^tr(?:$|-)/.test(s) || s === 'turkish') return 'tr';
+    if (/^vi(?:$|-)/.test(s) || s === 'vn' || s === 'vietnamese') return 'vi';
     if (/^en(?:$|-)/.test(s) || s === 'english') return 'en';
     return '';
   }

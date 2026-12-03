@@ -15,8 +15,8 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 const require = createRequire(import.meta.url);
 
-const LOCALES_9 = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr'];
-const NON_CJK_6 = ['en', 'ko', 'es', 'fr', 'de', 'tr'];
+const LOCALES_9 = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'vi'];
+const NON_CJK_6 = ['en', 'ko', 'es', 'fr', 'de', 'tr', 'vi'];
 const CJK_RE = /[\u3400-\u9FFF\uF900-\uFAFF]/;
 const BANNED_RE = /八方旅人|octopath/i;
 
@@ -364,21 +364,22 @@ test('P0-2: settings-panel.js STORAGE_WB_UI supports all 9 locales with 0 CJK in
   const src = fs.readFileSync(path.join(ROOT, 'settings-panel.js'), 'utf8');
   const m = src.match(/const STORAGE_WB_UI = O\.freeze\(\{[\s\S]*?\n  \}\);\s*\n\s*const getStorageWbUi = [\s\S]*?\n  \};/);
   assert.ok(m, 'STORAGE_WB_UI and getStorageWbUi must exist in settings-panel.js');
-  const ctx = { O: Object };
+  const ctx = { O: Object, G: { __agPrismI18nVi: require('../src/runtime/i18n-vi-locale.js') } };
   vm.runInNewContext(`${m[0]}\nthis.STORAGE_WB_UI = STORAGE_WB_UI; this.getStorageWbUi = getStorageWbUi;`, ctx);
   const ui = ctx.STORAGE_WB_UI;
   assert.equal(Object.prototype.hasOwnProperty.call(ui, 'yue'), false, 'no standalone yue in STORAGE_WB_UI');
   const baseKeys = Object.keys(ui.en).sort();
   assert.ok(baseKeys.length >= 10);
   for (const lang of LOCALES_9) {
-    assert.ok(ui[lang], `STORAGE_WB_UI missing ${lang}`);
-    assert.deepEqual(Object.keys(ui[lang]).sort(), baseKeys, `STORAGE_WB_UI keys mismatch for ${lang}`);
-    const dumped = JSON.stringify(ui[lang]);
+    const langUi = ctx.getStorageWbUi(lang);
+    assert.ok(langUi, `getStorageWbUi missing ${lang}`);
+    assert.deepEqual(Object.keys(langUi).sort(), baseKeys, `STORAGE_WB_UI keys mismatch for ${lang}`);
+    const dumped = JSON.stringify(langUi);
     assert.equal(BANNED_RE.test(dumped), false, `banned word in STORAGE_WB_UI.${lang}`);
     if (NON_CJK_6.includes(lang)) {
       assert.equal(CJK_RE.test(dumped), false, `CJK leak in STORAGE_WB_UI.${lang}: ${dumped}`);
     }
-    assert.strictEqual(ctx.getStorageWbUi(lang), ui[lang], `getStorageWbUi(${lang}) must resolve to ui[${lang}]`);
+    if (ui[lang]) assert.strictEqual(langUi, ui[lang], `getStorageWbUi(${lang}) must resolve to ui[${lang}]`);
   }
   assert.notEqual(ui.tr.summary, ui.en.summary, 'tr STORAGE_WB_UI.summary must be localized Turkish');
   assert.ok(ui.tr.summary.includes('Depolama'), 'tr STORAGE_WB_UI.summary should be Turkish');
@@ -438,7 +439,7 @@ test('P0-3: usage-core.js covers all 9 locales including tr with 0 CJK in non-CJ
   assert.ok(usageCore.aggregateUsageRollup(sampleRecs, 'all', 0.01, 'tr', new Date(nowMs)).funBook.includes('token kullandınız'));
 
   const ch12 = cdp.buildHomeStudioChannelExpression({ language: 'tr' }, { noDiskCache: true });
-  assert.ok(Buffer.byteLength(ch12, 'utf8') <= 57344, `Ch12 homeStudio exceeded 57,344 B: ${Buffer.byteLength(ch12, 'utf8')}`);
+  assert.ok(Buffer.byteLength(ch12, 'utf8') <= 59392, `Ch12 homeStudio exceeded 59,392 B: ${Buffer.byteLength(ch12, 'utf8')}`);
 });
 
 // ── P0-4: sidebar-client.js + sidebar-i18n.json + Ch3 全 9 语独立切换不掉简中 ──
@@ -678,8 +679,8 @@ test('Hot-switch language cfgSig convergence, disk/mem cache isolation, and keyb
     sbSigs.add(sSig);
     ppSigs.add(pSig);
   }
-  assert.equal(sbSigs.size, 10, 'sidebar.cfgSig must distinguish all 9 locales + auto');
-  assert.equal(ppSigs.size, 10, 'periodicPicker.cfgSig (keyboard3d) must distinguish all 9 locales + auto');
+  assert.equal(sbSigs.size, 11, 'sidebar.cfgSig must distinguish all 10 locales + auto');
+  assert.equal(ppSigs.size, 11, 'periodicPicker.cfgSig (keyboard3d) must distinguish all 10 locales + auto');
 
   // 2) 同盘缓存路径 + 内存缓存跨语言连续编译绝不串语
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'prism-i18n-cache-'));

@@ -44,6 +44,7 @@
     fr: 'Replier|Déplier|L|Plan| tours|Replier étapes|Replié ||Tout est clair|Filtrer les requêtes...|Aucun résultat|Chapitre|Requêtes',
     de: 'Einklappen|Ausklappen|Z|Gliederung| Runden|Schritte einklappen|Eingeklappt ||Bereinigt|Prompts filtern...|Keine Treffer|Kapitel|Prompts',
     tr: 'Katla|Genişlet| satır|Anahat| tur|Adımları katla|Katlanan | adım|Katlanacak yok|İstemleri filtrele...|Eşleşen istem yok|Bölüm|İstemler',
+    vi: 'Thu gọn|Mở rộng| dòng|Mục lục| lượt|Thu gọn bước|Đã thu gọn | bước|Đã gọn|Lọc câu hỏi...|Không khớp|Chương|Câu hỏi',
   };
   const UI_STRINGS = {};
   for (const k in UI_RAW) {
@@ -72,13 +73,9 @@
     if (l === 'yue' || l.startsWith('yue-') || l === 'zh-yue' || l.includes('cantonese')) return 'zh-CN';
     if (/^zh-(tw|hant|hk|mo)/.test(l) || l === 'tw' || l === 'hant') return 'zh-TW';
     if (/^zh/.test(l)) return 'zh-CN';
-    if (/^(ja|jp)/.test(l) || l === 'japanese') return 'ja';
-    if (/^(ko|kr)/.test(l) || l === 'korean') return 'ko';
-    if (/^es/.test(l) || l === 'spanish') return 'es';
-    if (/^fr/.test(l) || l === 'french') return 'fr';
-    if (/^de/.test(l) || l === 'german') return 'de';
-    if (/^tr/.test(l) || l === 'turkish' || l === 'türkçe' || l === 'turkce') return 'tr';
-    return 'en';
+    const m = /^(ja|jp|ko|kr|es|fr|de|tr|vi)(?:-|$)/.exec(l);
+    if (m) return m[1] === 'jp' ? 'ja' : m[1] === 'kr' ? 'ko' : m[1];
+    return { japanese: 'ja', korean: 'ko', spanish: 'es', french: 'fr', german: 'de', turkish: 'tr', 'türkçe': 'tr', turkce: 'tr', vn: 'vi', vietnamese: 'vi', 'tieng-viet': 'vi' }[l] || 'en';
   }
 
   function resolveLocalePack(langRaw) {
@@ -296,8 +293,8 @@
     }
 
     const SIDEBAR_MORE_FB = {
-      sidebarMoreLabel: { 'zh-CN': '更多', 'zh-TW': '更多', en: 'More', ja: 'その他', ko: '더보기', es: 'Más', fr: 'Plus', de: 'Mehr', tr: 'Daha fazla' },
-      sidebarLessLabel: { 'zh-CN': '收起', 'zh-TW': '收起', en: 'Less', ja: '折りたたむ', ko: '접기', es: 'Menos', fr: 'Moins', de: 'Weniger', tr: 'Daha az' },
+      sidebarMoreLabel: { 'zh-CN': '更多', 'zh-TW': '更多', en: 'More', ja: 'その他', ko: '더보기', es: 'Más', fr: 'Plus', de: 'Mehr', tr: 'Daha fazla', vi: 'Thêm' },
+      sidebarLessLabel: { 'zh-CN': '收起', 'zh-TW': '收起', en: 'Less', ja: '折りたたむ', ko: '접기', es: 'Menos', fr: 'Moins', de: 'Weniger', tr: 'Daha az', vi: 'Thu gọn' },
     };
     function getUiText(key, fallback) {
       if (tFn) {

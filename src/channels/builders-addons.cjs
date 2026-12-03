@@ -26,15 +26,23 @@ function createAddonChannelBuilders({ rootDir, readConfig, readProjectPartitions
     return VALIDATORS.thoughtTranslate.includes(raw) || raw === 'on' || raw === 'auto';
   }
 
+  function loadGlobalJsonPart(p, gVar, packTextJsExprFn) {
+    try { delete require.cache[require.resolve(p)]; } catch {}
+    const raw = JSON.stringify(require(p)).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    const expr = packTextJsExprFn ? `JSON.parse(${packTextJsExprFn(raw, 5600)})` : raw;
+    return `globalThis.${gVar}=${expr};if(typeof window!=="undefined")window.${gVar}=globalThis.${gVar}`;
+  }
   function readCompiledThoughtAssets(opts = null) {
     const verbsPath = path.join(rootDir, 'vendor', 'thought-translator', 'tool-step-verbs.js');
+    const viPath = path.join(rootDir, 'vendor', 'thought-translator', 'thought-vi.js');
     const clientPath = path.join(rootDir, 'vendor', 'thought-translator', 'thought-client.js');
     const settingsUiPath = path.join(rootDir, 'vendor', 'thought-translator', 'thought-settings-ui.js');
     if (!fs.existsSync(clientPath) || !fs.existsSync(settingsUiPath)) {
       return { sig: '', minClient: '', minSettingsUi: '', codeHash: '' };
     }
     const hasVerbs = fs.existsSync(verbsPath);
-    const sig = `${hasVerbs ? getFileSig(verbsPath) : '0'}|${getFileSig(clientPath)}|${getFileSig(settingsUiPath)}`;
+    const hasVi = fs.existsSync(viPath);
+    const sig = `${hasVerbs ? getFileSig(verbsPath) : '0'}|${hasVi ? getFileSig(viPath) : '0'}|${getFileSig(clientPath)}|${getFileSig(settingsUiPath)}`;
     const cachePath = resolveBundleCachePathOption(opts);
     const curMem = bundleCache.getChannelMemCache('thought');
     if (!cachePath && curMem && curMem.sig === sig && curMem.codeHash) {
@@ -42,6 +50,7 @@ function createAddonChannelBuilders({ rootDir, readConfig, readProjectPartitions
     }
     const fileEntries = [];
     if (hasVerbs) fileEntries.push({ rel: 'vendor/thought-translator/tool-step-verbs.js', fullPath: verbsPath });
+    if (hasVi) fileEntries.push({ rel: 'vendor/thought-translator/thought-vi.js', fullPath: viPath });
     fileEntries.push(
       { rel: 'vendor/thought-translator/thought-client.js', fullPath: clientPath },
       { rel: 'vendor/thought-translator/thought-settings-ui.js', fullPath: settingsUiPath }
@@ -54,6 +63,7 @@ function createAddonChannelBuilders({ rootDir, readConfig, readProjectPartitions
       compileFn: () => {
         const minClientParts = [];
         if (hasVerbs) minClientParts.push(minifySingleSource(fs.readFileSync(verbsPath, 'utf8'), { allowMemberProps: false }));
+        if (hasVi) minClientParts.push(loadGlobalJsonPart(viPath, '__agPrismThoughtVi'));
         minClientParts.push(minifySingleSource(fs.readFileSync(clientPath, 'utf8'), { allowMemberProps: false }));
         const minClient = minClientParts.join(';\n');
         const minSettingsUi = minifySingleSource(fs.readFileSync(settingsUiPath, 'utf8'), { allowMemberProps: false });
@@ -204,18 +214,20 @@ ${CHANNEL_MAIN_FRAME_HOST_GUARD}
       return { sig: '', minRuntime: '', codeHash: '' };
     }
     const locTrPath = path.join(rootDir, 'src', 'runtime', 'i18n-tr-locale.js');
+    const locViPath = path.join(rootDir, 'src', 'runtime', 'i18n-vi-locale.js');
     const brandPath = path.join(rootDir, 'assets', 'brand-mark-svg.js');
     const atlasPath = path.join(rootDir, 'vendor', 'clawd-mascot', 'tavern-atlas-data.js');
     const stageGlPath = path.join(rootDir, 'vendor', 'clawd-mascot', 'octopath-stage-webgl.js');
     const i18nExtPath = path.join(rootDir, 'src', 'runtime', 'i18n-ext-beta4.js');
     const setExtPath = path.join(rootDir, 'src', 'runtime', 'settings-ext-beta4.js');
     const hasLocTr = fs.existsSync(locTrPath);
+    const hasLocVi = fs.existsSync(locViPath);
     const hasBrand = fs.existsSync(brandPath);
     const hasAtlas = fs.existsSync(atlasPath);
     const hasStageGl = fs.existsSync(stageGlPath);
     const hasI18nExt = fs.existsSync(i18nExtPath);
     const hasSetExt = fs.existsSync(setExtPath);
-    const sig = `${hasLocTr ? getFileSig(locTrPath) : '0'}|${getFileSig(locPath)}|${hasBrand ? getFileSig(brandPath) : '0'}|${hasAtlas ? getFileSig(atlasPath) : '0'}|${hasStageGl ? getFileSig(stageGlPath) : '0'}|${getFileSig(setPath)}|${hasI18nExt ? getFileSig(i18nExtPath) : '0'}|${hasSetExt ? getFileSig(setExtPath) : '0'}`;
+    const sig = `${hasLocTr ? getFileSig(locTrPath) : '0'}|${hasLocVi ? getFileSig(locViPath) : '0'}|${getFileSig(locPath)}|${hasBrand ? getFileSig(brandPath) : '0'}|${hasAtlas ? getFileSig(atlasPath) : '0'}|${hasStageGl ? getFileSig(stageGlPath) : '0'}|${getFileSig(setPath)}|${hasI18nExt ? getFileSig(i18nExtPath) : '0'}|${hasSetExt ? getFileSig(setExtPath) : '0'}`;
     const cachePath = resolveBundleCachePathOption(opts);
     const curMem = bundleCache.getChannelMemCache('settings');
     if (!cachePath && curMem && curMem.sig === sig && curMem.codeHash) {
@@ -223,6 +235,7 @@ ${CHANNEL_MAIN_FRAME_HOST_GUARD}
     }
     const fileEntries = [];
     if (hasLocTr) fileEntries.push({ rel: 'src/runtime/i18n-tr-locale.js', fullPath: locTrPath });
+    if (hasLocVi) fileEntries.push({ rel: 'src/runtime/i18n-vi-locale.js', fullPath: locViPath });
     fileEntries.push({ rel: 'i18n-locales.js', fullPath: locPath });
     if (hasBrand) fileEntries.push({ rel: 'assets/brand-mark-svg.js', fullPath: brandPath });
     if (hasAtlas) fileEntries.push({ rel: 'vendor/clawd-mascot/tavern-atlas-data.js', fullPath: atlasPath });
@@ -237,13 +250,8 @@ ${CHANNEL_MAIN_FRAME_HOST_GUARD}
       opts,
       compileFn: () => {
         const parts = [];
-        if (hasLocTr) {
-          try { delete require.cache[require.resolve(locTrPath)]; } catch {}
-          const trData = require(locTrPath);
-          const trJson = JSON.stringify(trData).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-          const packedTr = packTextJsExpr(trJson, 5600);
-          parts.push(`globalThis.__agPrismI18nTr=JSON.parse(${packedTr});if(typeof window!=="undefined")window.__agPrismI18nTr=globalThis.__agPrismI18nTr`);
-        }
+        if (hasLocTr) parts.push(loadGlobalJsonPart(locTrPath, '__agPrismI18nTr', packTextJsExpr));
+        if (hasLocVi) parts.push(loadGlobalJsonPart(locViPath, '__agPrismI18nVi', packTextJsExpr));
         parts.push(minifySingleSource(fs.readFileSync(locPath, 'utf8'), { allowMemberProps: false }));
         if (hasBrand) parts.push(minifySingleSource(fs.readFileSync(brandPath, 'utf8'), { allowMemberProps: false }));
         if (hasAtlas) parts.push(fs.readFileSync(atlasPath, 'utf8').trim());
@@ -253,7 +261,7 @@ ${CHANNEL_MAIN_FRAME_HOST_GUARD}
           const extMod = require(i18nExtPath);
           const extJson = JSON.stringify(extMod.TABLE).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
           const packedExt = packTextJsExpr(extJson, 5600);
-          parts.push(`(()=>{const L=['zh-CN','zh-TW','en','ja','ko','es','fr','de','tr'],I=Object.fromEntries(L.map((l,i)=>[l,i])),T=JSON.parse(${packedExt}),n=l=>{const r=typeof l==='string'?l.trim().toLowerCase().replace(/_/g,'-'):'';if(!r||r==='auto')return'en';if(r==='zh-tw'||r==='zh-hk'||r==='zh-mo'||r==='zh-hant'||r.startsWith('zh-hant-'))return'zh-TW';if(r==='zh'||r==='zh-cn'||r==='zh-hans'||r.startsWith('zh-')||r==='yue'||r.startsWith('yue-'))return'zh-CN';if(r==='tr'||r.startsWith('tr-')||r==='turkish'||r==='t\\u00fcrk\\u00e7e'||r==='turkce')return'tr';for(const c of['ja','ko','es','fr','de'])if(r===c||r.startsWith(c+'-'))return c;return'en'},g=l=>{const x=I[n(l)]??2,o={};for(const k of Object.keys(T))o[k]=T[k][x];return o},a={LOCALES:L,TABLE:T,normalizeLocale:n,getStrings:g,mergeIntoUiStrings:(b,l)=>Object.assign({},b||{},g(l))};globalThis.__agPrismI18nExtBeta4=a;if(typeof window!=='undefined')window.__agPrismI18nExtBeta4=a})()`);
+          parts.push(`(()=>{const L=['zh-CN','zh-TW','en','ja','ko','es','fr','de','tr','vi'],I=Object.fromEntries(L.map((l,i)=>[l,i])),T=JSON.parse(${packedExt}),n=l=>{const r=typeof l==='string'?l.trim().toLowerCase().replace(/_/g,'-'):'';if(!r||r==='auto')return'en';if(r==='zh-tw'||r==='zh-hk'||r==='zh-mo'||r==='zh-hant'||r.startsWith('zh-hant-'))return'zh-TW';if(r==='zh'||r==='zh-cn'||r==='zh-hans'||r.startsWith('zh-')||r==='yue'||r.startsWith('yue-'))return'zh-CN';if(r==='tr'||r.startsWith('tr-')||r==='turkish'||r==='t\\u00fcrk\\u00e7e'||r==='turkce')return'tr';if(r==='vi'||r.startsWith('vi-')||r==='vn'||r==='vietnamese'||r==='tieng-viet'||r==='ti\\u1ebfng-vi\\u1ec7t')return'vi';for(const c of['ja','ko','es','fr','de'])if(r===c||r.startsWith(c+'-'))return c;return'en'},g=l=>{const x=I[n(l)]??2,o={};for(const k of Object.keys(T))o[k]=T[k][x];return o},a={LOCALES:L,TABLE:T,normalizeLocale:n,getStrings:g,mergeIntoUiStrings:(b,l)=>Object.assign({},b||{},g(l))};globalThis.__agPrismI18nExtBeta4=a;if(typeof window!=='undefined')window.__agPrismI18nExtBeta4=a})()`);
         }
         parts.push(minifySingleSource(fs.readFileSync(setPath, 'utf8'), { allowMemberProps: false }));
         if (hasSetExt) parts.push(minifySingleSource(fs.readFileSync(setExtPath, 'utf8'), { allowMemberProps: false }));
@@ -444,26 +452,32 @@ ${CHANNEL_MAIN_FRAME_HOST_GUARD}
   function readCompiledSuggesterAssets(opts = null) {
     const clientPath = path.join(rootDir, 'vendor', 'prompt-suggester', 'suggester-client.js');
     const settingsUiPath = path.join(rootDir, 'vendor', 'prompt-suggester', 'suggester-settings-ui.js');
+    const viPath = path.join(rootDir, 'vendor', 'prompt-suggester', 'suggester-vi.js');
     if (!fs.existsSync(clientPath) || !fs.existsSync(settingsUiPath)) {
       return { sig: '', minClient: '', minSettingsUi: '', codeHash: '' };
     }
-    const sig = `${getFileSig(clientPath)}|${getFileSig(settingsUiPath)}`;
+    const hasVi = fs.existsSync(viPath);
+    const sig = `${getFileSig(clientPath)}|${hasVi ? getFileSig(viPath) : '0'}|${getFileSig(settingsUiPath)}`;
     const cachePath = resolveBundleCachePathOption(opts);
     const curMem = bundleCache.getChannelMemCache('suggester');
     if (!cachePath && curMem && curMem.sig === sig && curMem.codeHash) {
       return curMem;
     }
+    const fileEntries = [
+      { rel: 'vendor/prompt-suggester/suggester-client.js', fullPath: clientPath },
+      ...(hasVi ? [{ rel: 'vendor/prompt-suggester/suggester-vi.js', fullPath: viPath }] : []),
+      { rel: 'vendor/prompt-suggester/suggester-settings-ui.js', fullPath: settingsUiPath },
+    ];
     return bundleCache.resolveChannelAssetsWithDiskCache({
       channelName: 'suggester',
       sig,
-      fileEntries: [
-        { rel: 'vendor/prompt-suggester/suggester-client.js', fullPath: clientPath },
-        { rel: 'vendor/prompt-suggester/suggester-settings-ui.js', fullPath: settingsUiPath },
-      ],
+      fileEntries,
       opts,
       compileFn: () => {
         const minClient = minifySingleSource(fs.readFileSync(clientPath, 'utf8'), { allowMemberProps: false });
-        const minSettingsUi = minifySingleSource(fs.readFileSync(settingsUiPath, 'utf8'), { allowMemberProps: false });
+        const uiParts = hasVi ? [loadGlobalJsonPart(viPath, '__agPrismSuggesterViRow')] : [];
+        uiParts.push(minifySingleSource(fs.readFileSync(settingsUiPath, 'utf8'), { allowMemberProps: false }));
+        const minSettingsUi = uiParts.join(';\n');
         const codeHash = computeHash(`${minClient}\n${minSettingsUi}`);
         return { minClient, minSettingsUi, codeHash };
       },

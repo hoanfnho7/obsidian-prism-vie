@@ -699,7 +699,7 @@
  };
  }
  function detectExternalLocalization(rootObj, doc, options) {
- if (options && options.locale === 'tr') return { detected: false, layer: 0, reason: null, provider: null, detail: null };
+ if (options && (options.locale === 'tr' || options.locale === 'vi')) return { detected: false, layer: 0, reason: null, provider: null, detail: null };
  var l1 = detectLayer1External(rootObj, doc);
  if (l1.hit) return { detected: true, layer: 1, reason: 'external-ui-zh', provider: l1.provider || 'generic-external', detail: l1.detail };
  var l2 = detectLayer2ChromeZh(doc, options);
@@ -1406,7 +1406,7 @@
  var doc = opts.doc || (win && win.document) || (typeof document !== 'undefined' ? document : null);
  try { if (win && win.__agPrismHostI18n && isFn(win.__agPrismHostI18n.destroy)) win.__agPrismHostI18n.destroy(); } catch (e) {}
  var mode = opts.mode === 'on' || opts.mode === 'off' ? opts.mode : 'auto';
- var locale = opts.locale === 'tr' ? 'tr' : 'zh-CN';
+ var locale = opts.locale === 'tr' || opts.locale === 'vi' ? opts.locale : 'zh-CN', isZhLoc = locale === 'zh-CN';
  var initialHtmlLang = doc && doc.documentElement ? getAttr(doc.documentElement, 'lang') : null;
  var nowFn = isFn(opts.nowFn) ? opts.nowFn : function () { return Date.now(); };
  var perfNowFn = isFn(opts.perfNowFn) ? opts.perfNowFn : isFn(opts.nowFn) ? nowFn : (typeof performance !== 'undefined' && isFn(performance.now) ? function () { return performance.now(); } : nowFn);
@@ -1714,7 +1714,7 @@
  if (!st) return false;
  var now = nowFn();
  var isBack = origText !== undefined ? currentText === origText : hasOwn.call(st.entries, currentText) || currentText === st.lastOrig;
- var isExtZh = locale !== 'tr' && ZH_CHAR_RE.test(currentText || '') && currentText !== expectedText;
+ var isExtZh = isZhLoc && ZH_CHAR_RE.test(currentText || '') && currentText !== expectedText;
  if (!isBack && !isExtZh) return false;
  var refAt = translatedAt || st.lastTranslatedAt;
  if (now - refAt > CONFLICT_WINDOW_MS && !(st.conflicts.length > 0 && now - st.conflicts[st.conflicts.length - 1] <= CONFLICT_WINDOW_MS)) return false;
@@ -1754,7 +1754,7 @@
  if (cr === 'deferred') return true;
  }
  var isBackToOrig = currentVal === snap.orig;
- var isExternalZh = locale !== 'tr' && ZH_CHAR_RE.test(currentVal || '');
+ var isExternalZh = isZhLoc && ZH_CHAR_RE.test(currentVal || '');
  if (!isBackToOrig && !isExternalZh) { textSnapshots.delete(node); modifiedTextNodes.delete(node); }
  return false;
  }
@@ -1767,7 +1767,7 @@
  if (curText === st.lastExpected) return false;
  var isBackToOrig = hasOwn.call(st.entries, curText) || curText === st.lastOrig;
  var isExternalZh =
- locale !== 'tr' &&
+ isZhLoc &&
  ZH_CHAR_RE.test(curText) &&
  curText !== st.lastExpected &&
  (!st.lastExpected || curText.indexOf(st.lastExpected) === -1) &&
@@ -2074,7 +2074,7 @@
  if (alertSpan && !processedAlerts.has(alertSpan)) {
  for (var alertChild = alertSpan.firstChild; alertChild; alertChild = alertChild.nextSibling) {
  if (alertChild.nodeType === 3 && alertChild.nodeValue && alertChild.nodeValue.trim() === 'Type') {
- var typeRep = state.locale === 'tr' ? 'Yazın' : state.locale === 'zh-CN' ? '输入' : '';
+ var typeRep = state.locale === 'tr' ? 'Yazın' : state.locale === 'vi' ? 'Nhập' : state.locale === 'zh-CN' ? '输入' : '';
  if (typeRep) applyTextWrite(alertChild, alertChild.nodeValue, alertChild.nodeValue.replace('Type', typeRep));
  }
  }
@@ -2082,13 +2082,13 @@
  }
  }
  translateAttributes(el, ctx);
- var fwdSw = state.locale !== 'tr' && state.locale === 'zh-CN' && !isScopedChrome ? matchSandwich(el.firstChild, function (t) { return t === 'Also includes'; }, function (t) { return t === 'when working in this project.'; }) : null;
+ var fwdSw = (state.locale === 'zh-CN' || state.locale === 'vi') && !isScopedChrome ? matchSandwich(el.firstChild, function (t) { return t === 'Also includes'; }, function (t) { return t === 'when working in this project.'; }) : null;
  if (fwdSw) {
- applyTextWrite(fwdSw.lead, fwdSw.lead.nodeValue, '在此项目中工作时，也包含');
+ applyTextWrite(fwdSw.lead, fwdSw.lead.nodeValue, state.locale === 'vi' ? 'Khi làm việc trong dự án này, cũng bao gồm' : '在此项目中工作时，也包含');
  for (var bw = fwdSw.lead.nextSibling; bw && bw !== fwdSw.tail; bw = bw.nextSibling) {
  if (bw.nodeType === 3 && !(bw.nodeValue || '').trim()) applyTextWrite(bw, bw.nodeValue, '');
  }
- applyTextWrite(fwdSw.tail, fwdSw.tail.nodeValue, '。');
+ applyTextWrite(fwdSw.tail, fwdSw.tail.nodeValue, state.locale === 'vi' ? '.' : '。');
  }
  }
  if (budget) budget.tick();
@@ -2932,7 +2932,7 @@ win.addEventListener('focus', focusHandler);
 function boot(targetMode) {
 mode = targetMode === 'on' || targetMode === 'off' ? targetMode : 'auto';
 state.mode = mode;
-if (locale === 'tr' && doc && doc.documentElement) { try { doc.documentElement.setAttribute('lang', 'tr'); } catch (e) {} }
+ if (!isZhLoc && doc && doc.documentElement) { try { doc.documentElement.setAttribute('lang', locale); } catch (e) {} }
 selectEngineForMode(mode);
 state.destroyed = false;
 state.yielded = false;
@@ -3013,7 +3013,7 @@ attachListenersAndObserver();
  },
  destroy: function () {
  teardownRuntime('off', 'destroyed', false, null, true);
- if (locale === 'tr' && doc && doc.documentElement && getAttr(doc.documentElement, 'lang') === 'tr') {
+ if (!isZhLoc && doc && doc.documentElement && getAttr(doc.documentElement, 'lang') === locale) {
  try { if (initialHtmlLang === null) doc.documentElement.removeAttribute('lang'); else doc.documentElement.setAttribute('lang', initialHtmlLang); } catch (e) {}
  }
  },

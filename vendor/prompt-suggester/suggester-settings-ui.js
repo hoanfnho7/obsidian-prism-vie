@@ -28,6 +28,8 @@
     tr:
       'Sonraki istemi öner (Beta)|Deneysel, varsayılan olarak kapalıdır. Her yanıt tamamlandığında (arka plan görevleri dahil) boş giriş kutusunda sonraki mesajınızı tahmin eder. Kullanmak için Tab tuşuna basın.|Açık|Kapalı|OpenAI Uç Nokta Profilleri|Birincil OpenAI Profili|Profil|+ Yeni|Sil|Profil Adı|örn. Gemini AI Studio / Ana Ağ Geçidi|Base URL|API Anahtarı|Model ID|Modelleri Getir|Ayarları Kaydet|Test Mesajı Gönder|Önbelleği Temizle|Temizle|Temizlenmeyi bekliyor|Yerel uç nokta için isteğe bağlı|Anahtarsız OK|Kaydedildi {0} (korumak için boş bırakın)|▾ {0} model arasından hızlı seç…|Önbellek: {0}|Üst akış /models alınıyor…|✓ {0} model yüklendi · {1}ms|Modeller alınamadı|Yapılandırma kaydediliyor…|✓ Kaydedildi ({0} · {1})|Kaydetme başarısız|Uç nokta gecikmesi test ediliyor…|✓ Bağlandı · {0}ms · {1} Yanıt: "{2}"|Bağlantı testi başarısız|✓ İstem öneri önbelleği temizlendi|Yalnızca sağlayıcı kimlik bilgileri (Ad, Base URL, API Anahtarı) senkronize edilir; profil başına seçilen Model ID, Düşünce Çevirmeni’nden bağımsız kaydedilir.|Öneri Geçerlilik Süresi|{0} dk',
   };
+  const _vr = G.__agPrismSuggesterViRow || (typeof require === 'function' ? (() => { try { return require('./suggester-vi.js'); } catch { return ''; } })() : '');
+  if (_vr) I18N_ROWS.vi = _vr;
 
   const fmt = (tpl, args) => String(tpl || '').replace(/\{(\d)\}/g, (_, i) => String(args[i] ?? ''));
 
@@ -43,17 +45,12 @@
   function normalizeLang(raw) {
     const s = String(raw || '').trim().toLowerCase().replace(/_/g, '-');
     if (!s || s === 'auto') return '';
-    if (s === 'yue' || s.startsWith('yue-') || s === 'zh-yue' || s.includes('cantonese')) return 'zh-CN';
+    if (/^(?:yue|zh-yue)/.test(s) || s.includes('cantonese')) return 'zh-CN';
     if (/^zh-(tw|hk|mo|hant)/.test(s) || s === 'tw' || s === 'hant') return 'zh-TW';
     if (/^zh(?:\b|-)/.test(s)) return 'zh-CN';
-    if (/^(ja|jp)(?:\b|-)/.test(s) || s === 'japanese') return 'ja';
-    if (/^(ko|kr)(?:\b|-)/.test(s) || s === 'korean') return 'ko';
-    if (/^es(?:\b|-)/.test(s) || s === 'spanish') return 'es';
-    if (/^fr(?:\b|-)/.test(s) || s === 'french') return 'fr';
-    if (/^de(?:\b|-)/.test(s) || s === 'german') return 'de';
-    if (/^tr(?:\b|-)/.test(s) || s === 'turkish' || s === 'türkçe') return 'tr';
-    if (/^en(?:\b|-)/.test(s) || s === 'english') return 'en';
-    return '';
+    const m = /^(ja|jp|ko|kr|es|fr|de|tr|vi|en)(?:\b|-)/.exec(s);
+    if (m) return m[1] === 'jp' ? 'ja' : m[1] === 'kr' ? 'ko' : m[1];
+    return { japanese: 'ja', korean: 'ko', spanish: 'es', french: 'fr', german: 'de', turkish: 'tr', 'türkçe': 'tr', vn: 'vi', vietnamese: 'vi', english: 'en' }[s] || '';
   }
 
   function resolveLang(doc, ctx) {

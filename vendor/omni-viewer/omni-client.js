@@ -1,5 +1,5 @@
 // Obsidian Prism — Omni Native Browser Router, Context Menu & Streaming Workbench Client (Ch2)
-// Guarantees: 0 custom side-dock, right-click menu in #ag-prism-overlay-portal, CSS.highlights zero-DOM-mutation + span fallback, style.css token alignment & zero-residue destroy()/sync().
+// Guarantees: 0 custom side-dock, portal menu, CSS.highlights, token alignment & clean destroy()/sync().
 
 (function (root, factory) {
   'use strict';
@@ -30,8 +30,8 @@
   const HL_PATH_NAME = 'ag-omni-path';
   const GUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
-  // Compact 9-locale fallback table [zh-CN, zh-TW, en, ja, ko, es, fr, de, tr]; primary source is `window.__agCsLocales`
-  const LANG_INDEX = { 'zh-CN': 0, 'zh-TW': 1, en: 2, ja: 3, ko: 4, es: 5, fr: 6, de: 7, tr: 8 };
+  // Fallback table; primary source is `window.__agCsLocales`
+  const LANG_INDEX = { 'zh-CN': 0, 'zh-TW': 1, en: 2, ja: 3, ko: 4, es: 5, fr: 6, de: 7, tr: 8, vi: 9 };
   const FALLBACK_ROWS = {
     omniOpenBuiltin: ['在右侧面板打开', '在右側面板開啟', 'Open in Side Pane', '右パネルで開く', '오른쪽 패널에서 열기', 'Abrir en panel lateral', 'Ouvrir dans le panneau latéral', 'Im Seitenbereich öffnen', 'Yan panelde aç'],
     omniOpenPreview: ['在右侧检视台预览', '在右側檢視台預覽', 'Preview in Workbench', 'ワークベンチでプレビュー', '워크벤치에서 미리보기', 'Previsualizar en Workbench', 'Aperçu dans Workbench', 'In Workbench vorschauen', 'Çalışma alanında önizle'],
@@ -66,6 +66,8 @@
       'Büyük dosya (>128KB), otomatik önizleme atlandı',
     ],
   };
+  const _ov = (typeof globalThis !== 'undefined' && globalThis.__agPrismOmniVi) || (typeof window !== 'undefined' && window.__agPrismOmniVi) || (typeof require === 'function' ? (() => { try { return require('./omni-vi.js'); } catch { return 0; } })() : 0);
+  if (_ov) for (const k in FALLBACK_ROWS) if (_ov[k]) FALLBACK_ROWS[k].push(_ov[k]);
 
   const AUTO_PREVIEW_MAX_BYTES = 128 * 1024;
   const SHALLOW_SKIP_TAGS = new Set(['PRE', 'CODE', 'TEXTAREA', 'SCRIPT', 'STYLE']);
@@ -167,26 +169,15 @@
     return (h >>> 0).toString(36).padStart(7, '0');
   }
 
-  const LANG_RULES = [
-    [/^(?:zh-(?:tw|hk|mo|hant)|tw|hant)$/, 'zh-TW'],
-    [/^zh\b/, 'zh-CN'],
-    [/^(?:ja|jp)\b|^japanese$/, 'ja'],
-    [/^(?:ko|kr)\b|^korean$/, 'ko'],
-    [/^es\b|^spanish$/, 'es'],
-    [/^fr\b|^french$/, 'fr'],
-    [/^de\b|^german$/, 'de'],
-    [/^tr\b|^turkish$|^türkçe$|^turkce$/, 'tr'],
-    [/^en\b|^english$/, 'en'],
-  ];
-
   function normalizeLangCode(raw) {
     const s = String(raw || '').trim().toLowerCase().replace(/_/g, '-');
     if (!s || s === 'auto') return '';
-    if (s === 'yue' || s.startsWith('yue-') || s === 'zh-yue' || s.includes('cantonese')) return 'zh-CN';
-    for (let i = 0; i < LANG_RULES.length; i++) {
-      if (LANG_RULES[i][0].test(s)) return LANG_RULES[i][1];
-    }
-    return '';
+    if (/^(?:yue|zh-yue)/.test(s) || s.includes('cantonese')) return 'zh-CN';
+    if (/^(?:zh-(?:tw|hk|mo|hant)|tw|hant)$/.test(s)) return 'zh-TW';
+    if (/^zh\b/.test(s)) return 'zh-CN';
+    const m = /^(ja|jp|ko|kr|es|fr|de|tr|vi|en)\b/.exec(s);
+    if (m) return m[1] === 'jp' ? 'ja' : m[1] === 'kr' ? 'ko' : m[1];
+    return { japanese: 'ja', korean: 'ko', spanish: 'es', french: 'fr', german: 'de', turkish: 'tr', 'türkçe': 'tr', turkce: 'tr', vn: 'vi', vietnamese: 'vi', english: 'en' }[s] || '';
   }
 
   function splitPathAndLineRange(rawInput) {

@@ -120,6 +120,17 @@
       'Gizli', 'Tüm kademe noktalarını gizle',
       'Tanı Kopyala', 'Kopyalandı', 'Sıfırla', 'Kapat',
     ]),
+    vi: pack([
+      'Hiệu ứng',
+      'Nhanh', 'Bắt nấc sau 1/3 hành trình (~70ms)',
+      'Tức thì', 'Không chuyển cảnh, nhảy nấc ngay',
+      'Đầy đủ', 'Vật lý bắt kịp mượt + bụi sao',
+      'Điểm mốc đã đạt',
+      'Sáng rõ', 'Mặc định: làm nổi mốc đã trượt qua',
+      'Dịu nhẹ', 'Giữ mọi điểm mốc mờ dịu đồng nhất',
+      'Ẩn', 'Ẩn toàn bộ điểm mốc',
+      'Chép chẩn đoán', 'Đã chép', 'Đặt lại', 'Đóng',
+    ]),
   });
 
   function getPack(lang) {

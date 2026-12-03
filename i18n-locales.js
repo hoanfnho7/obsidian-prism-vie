@@ -2,8 +2,8 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.__agCsLocales = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : window, function () {
-  const LANG_IDS = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr'];
-  const LANG_INDEX = { 'zh-CN': 0, 'zh-TW': 1, en: 2, ja: 3, ko: 4, es: 5, fr: 6, de: 7, tr: 8 };
+  const LANG_IDS = ['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'vi'];
+  const LANG_INDEX = { 'zh-CN': 0, 'zh-TW': 1, en: 2, ja: 3, ko: 4, es: 5, fr: 6, de: 7, tr: 8, vi: 9 };
   function resolveLangId(lang) {
     if (Object.prototype.hasOwnProperty.call(LANG_INDEX, lang)) return lang;
     const core = typeof globalThis !== 'undefined' ? globalThis.__agCsI18nCore : null;
@@ -17,6 +17,7 @@
     if (c === 'fr' || c.startsWith('fr-')) return 'fr';
     if (c === 'de' || c.startsWith('de-')) return 'de';
     if (c === 'tr' || c.startsWith('tr-') || c === 'turkish' || c === 'türkçe' || c === 'turkce') return 'tr';
+    if (c === 'vi' || c.startsWith('vi-') || c === 'vn' || c === 'vietnamese' || c === 'tieng-viet' || c === 'tiếng-việt') return 'vi';
     if (c === 'yue' || c.startsWith('yue-') || c === 'zh-yue') return 'zh-CN';
     if (/^zh-(?:tw|hk|mo|hant)(?:-|$)/.test(c)) return 'zh-TW';
     if (c === 'zh' || c === 'zh-cn' || c === 'zh-hans' || c.startsWith('zh-')) return 'zh-CN';
@@ -1768,22 +1769,21 @@
     'optThoughtBilingual',
   ]);
 
-  // Attach Turkish (tr, index 8) from modular table to keep monolith within Law 2 ratchet
-  const _trPack =
-    (typeof globalThis !== 'undefined' && globalThis.__agPrismI18nTr) ||
-    (typeof window !== 'undefined' && window.__agPrismI18nTr) ||
-    (typeof require === 'function' ? (() => { try { return require('./src/runtime/i18n-tr-locale.js'); } catch { return null; } })() : null);
-  for (const _k in UI_TABLE) {
-    if (UI_TABLE[_k].length === 8) UI_TABLE[_k].push((_trPack && _trPack[_k]) || UI_TABLE[_k][2]);
-  }
-
+  const _g = typeof globalThis !== 'undefined' ? globalThis : {};
+  const _w = typeof window !== 'undefined' ? window : {};
+  const _rq = (p) => (typeof require === 'function' ? (() => { try { return require(p); } catch { return null; } })() : null);
+  const _tr = _g.__agPrismI18nTr || _w.__agPrismI18nTr || _rq('./src/runtime/i18n-tr-locale.js');
+  const _vi = _g.__agPrismI18nVi || _w.__agPrismI18nVi || _rq('./src/runtime/i18n-vi-locale.js');
+  for (const _k in UI_TABLE) { const a = UI_TABLE[_k]; if (a.length === 8) a.push((_tr && _tr[_k]) || a[2]); if (a.length === 9) a.push((_vi && _vi[_k]) || a[2]); }
+  const _sw = { 'zh-CN': '主会话 {0}% · 子代理 {1}%', 'zh-TW': '主工作階段 {0}% · 子代理 {1}%', ja: 'メイン {0}% · サブ {1}%', ko: '메인 {0}% · 서브 {1}%', es: 'Principal {0}% · Sub {1}%', fr: 'Principal {0} % · Sous-agents {1} %', de: 'Haupt {0} % · Sub {1} %', tr: 'Ana {0}% · Swarm {1}%', vi: 'Chính {0}% · Swarm {1}%' };
+  const _mr = { 'zh-CN': '再显示 {0} 个', 'zh-TW': '再顯示 {0} 個', ja: 'さらに {0} 件表示', ko: '{0}개 더 보기', es: 'Mostrar {0} más', fr: 'Afficher {0} de plus', de: '{0} weitere anzeigen', tr: '{0} tane daha göster', vi: 'Hiện thêm {0}' };
   function getUiStrings(lang) {
     const out = {};
     for (const key in UI_TABLE) out[key] = pick(lang, UI_TABLE[key]);
     out.optViewImmersive = out.optThoughtImmersive;
     out.optViewBilingual = out.optThoughtBilingual;
-    out.swarmSplitSub = (m, s) => lang === 'zh-CN' ? `主会话 ${m}% · 子代理 ${s}%` : lang === 'zh-TW' ? `主工作階段 ${m}% · 子代理 ${s}%` : lang === 'ja' ? `メイン ${m}% · 子 ${s}%` : lang === 'ko' ? `메인 ${m}% · 서브 ${s}%` : lang === 'es' ? `Principal ${m}% · Sub ${s}%` : lang === 'fr' ? `Principal ${m} % · Sous-agents ${s} %` : lang === 'de' ? `Haupt ${m} % · Sub ${s} %` : lang === 'tr' ? `Ana ${m}% · Swarm ${s}%` : `Main ${m}% · Swarm ${s}%`;
-    out.showMoreN = (n) => lang === 'zh-CN' ? `再显示 ${n} 个` : lang === 'zh-TW' ? `再顯示 ${n} 個` : lang === 'ja' ? `さらに ${n} 件表示` : lang === 'ko' ? `${n}개 더 보기` : lang === 'es' ? `Mostrar ${n} más` : lang === 'fr' ? `Afficher ${n} de plus` : lang === 'de' ? `${n} weitere anzeigen` : lang === 'tr' ? `${n} tane daha göster` : `Show ${n} more`;
+    out.swarmSplitSub = (m, s) => (_sw[lang] || 'Main {0}% · Swarm {1}%').replace('{0}', m).replace('{1}', s);
+    out.showMoreN = (n) => (_mr[lang] || 'Show {0} more').replace('{0}', n);
     return out;
   }
 

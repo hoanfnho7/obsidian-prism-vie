@@ -1928,22 +1928,18 @@ const STORAGE_WB_I18N = {
   fr: { summary: 'Détails de stockage et archivage sans perte', archiveOldMain: 'Inclure chats >14 j', restoreBtn: 'Script de restauration', refreshBtn: 'Actualiser', restoreReadyTpl: 'Script de restauration prêt ({0}) : {1} (fermez Antigravity d’abord)', oldMainReadyTpl: 'Script chats >14 j prêt ({0} élém. / {1}) : {2} (fermez Antigravity d’abord)', breakdown: 'Répartition', main: 'Principales', subagent: 'Sous-agents', wal: 'WAL', unknown: 'Non indexés', lsMem: 'RAM arrière-plan', archivable: 'Archivable', archSub: 'Sous-agents terminés', archOld: 'Chats principaux >14 j (garde les 20 derniers)', topTitle: 'Top 5 des conversations les plus volumineuses (lecture seule)', batchTitle: 'Lots d’archivage sans perte', none: 'Aucun', hint: 'Politique sans perte : déplacement seul avec manifest.json et restauration par lot ; fermez Antigravity avant d’exécuter les scripts.', },
   de: { summary: 'Speicherdetails & verlustfreie Archiv-Werkbank', archiveOldMain: 'Hauptchats >14 T. einschließen', restoreBtn: 'Offline-Wiederherstellungsskript', refreshBtn: 'Aktualisieren', restoreReadyTpl: 'Wiederherstellungsskript bereit ({0}): {1} (Antigravity vorher beenden)', oldMainReadyTpl: 'Archivskript >14 T. bereit ({0} Einträge / {1}): {2} (Antigravity vorher beenden)', breakdown: 'Aufschlüsselung', main: 'Hauptchats', subagent: 'Subagenten', wal: 'WAL', unknown: 'Nicht indiziert', lsMem: 'Hintergrund-RAM', archivable: 'Archivierbar', archSub: 'Beendete Subagenten', archOld: 'Alte Hauptchats >14 T. (behält letzte 20)', topTitle: 'Top 5 größte Unterhaltungen (nur Lesen)', batchTitle: 'Verlustfreie Archivstapel', none: 'Keine', hint: 'Verlustfrei-Richtlinie: nur Verschieben mit manifest.json und stapelweiser Wiederherstellung; Antigravity vor Skriptstart schließen.', },
   tr: { summary: 'Depolama ayrıntıları ve kayıpsız arşiv çalışma alanı', archiveOldMain: '14 günden eski ana sohbetleri dahil et', restoreBtn: 'Çevrimdışı geri yükleme betiği', refreshBtn: 'Yenile', restoreReadyTpl: 'Geri yükleme betiği hazır ({0}): {1} (önce Antigravity’yi kapatın)', oldMainReadyTpl: 'Arşiv betiği hazır ({0} öğe / {1}): {2} (önce Antigravity’yi kapatın)', breakdown: 'Dağılım', main: 'Ana sohbetler', subagent: 'Alt ajanlar', wal: 'WAL', unknown: 'Dizine eklenmemiş', lsMem: 'Arka plan belleği', archivable: 'Arşivlenebilir', archSub: 'Tamamlanan alt ajanlar', archOld: '14 günden eski ana sohbetler (son 20 sohbet korunur)', topTitle: 'En büyük 5 sohbet (salt okunur)', batchTitle: 'Kayıpsız arşiv grupları', none: 'Yok', hint: 'Kayıpsız ilke: yalnızca manifest.json ile taşıma ve toplu geri yükleme; betikleri çalıştırmadan önce Antigravity’yi kapatın.', },
+  vi: { summary: 'Chi tiết lưu trữ', archiveOldMain: 'Gồm >14 ngày', restoreBtn: 'Script khôi phục', refreshBtn: 'Làm mới', restoreReadyTpl: 'Script khôi phục ({0}): {1} (thoát Antigravity)', oldMainReadyTpl: 'Script lưu trữ ({0} mục / {1}): {2} (thoát Antigravity)', breakdown: 'Phân bổ', main: 'Chat chính', subagent: 'Tác nhân phụ', wal: 'WAL', unknown: 'Chưa lập chỉ mục', lsMem: 'RAM nền', archivable: 'Lưu trữ được', archSub: 'Tác nhân phụ xong', archOld: 'Chat >14d (giữ 20 mới)', topTitle: 'Top 5 hội thoại lớn nhất', batchTitle: 'Đợt lưu trữ', none: 'Không', hint: 'Không mất dữ liệu: chỉ di chuyển kèm manifest.json; thoát Antigravity trước khi chạy.', },
 };
 
-export const WORKBENCH_SUPPORTED_LANGS = Object.freeze(['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr']);
+export const WORKBENCH_SUPPORTED_LANGS = Object.freeze(['zh-CN', 'zh-TW', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'tr', 'vi']);
 
 export function normalizeWorkbenchLang(lang = 'en') {
   const s = String(lang || '').trim().toLowerCase().replace(/_/g, '-');
   if (!s || s === 'auto') return 'en';
-  if (s === 'zh-tw' || s === 'zh-hk' || s === 'zh-mo' || s.startsWith('zh-hant')) return 'zh-TW';
-  if (s === 'zh' || s === 'zh-cn' || s === 'zh-sg' || s.startsWith('zh-hans') || s === 'yue' || s.startsWith('yue-') || s === 'zh-yue') return 'zh-CN';
-  if (s === 'ja' || s.startsWith('ja-')) return 'ja';
-  if (s === 'ko' || s.startsWith('ko-')) return 'ko';
-  if (s === 'es' || s.startsWith('es-')) return 'es';
-  if (s === 'fr' || s.startsWith('fr-')) return 'fr';
-  if (s === 'de' || s.startsWith('de-')) return 'de';
-  if (s === 'tr' || s.startsWith('tr-') || s === 'turkish' || s === 'türkçe') return 'tr';
-  return 'en';
+  if (/^zh-(?:tw|hk|mo|hant)/.test(s)) return 'zh-TW';
+  if (s === 'zh' || /^(?:zh|yue|zh-yue)/.test(s)) return 'zh-CN';
+  const m = /^(ja|ko|es|fr|de|tr|vi)(?:-|$)/.exec(s);
+  return m ? m[1] : s === 'turkish' || s === 'türkçe' ? 'tr' : s === 'vn' || s === 'vietnamese' ? 'vi' : 'en';
 }
 
 export function getStorageWorkbenchLabels(lang = 'en') {
